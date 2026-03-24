@@ -1,0 +1,173 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8">
+<title>ระบบเบิกเงิน</title>
+
+<style>
+body { font-family: Arial; margin:20px; }
+input, select, textarea, button { margin:5px; padding:6px; }
+table { width:100%; border-collapse: collapse; margin-top:10px; }
+th, td { border:1px solid #ccc; padding:6px; text-align:center; }
+</style>
+
+</head>
+<body>
+
+<h2>💰 ระบบรายการเบิกเงิน</h2>
+
+<!-- ฟอร์ม -->
+<input type="text" id="name" placeholder="ชื่อรายการ">
+
+<select id="department">
+<option value="">-- เลือกแผนก --</option>
+<option>ฝกพ.พล.1 รอ.</option>
+<option>ฝขว.พล.1 รอ.</option>
+<option>ฝยก.พล.1 รอ.</option>
+<option>ฝกบ.พล.1 รอ.</option>
+<option>ฝกร.พล.1 รอ.</option>
+<option>ฝกม.พล.1 รอ.</option>
+<option>ฝพธ.พล.1 รอ.</option>
+<option>กอง พธ.1.</option>
+<option>กอง สพบ.1.</option>
+<option>ร้อย ลว.ไกล.1.</option>
+<option>ร้อย ม.(ลว.) 1.</option>
+<option>ร้อย บก.พล.1 รอ.</option>
+<option>ร้อย สห.สนาม.3 พัน.สห.12.</option>
+<option>ชสบ.1</option>
+</select>
+
+<input type="number" id="amount" placeholder="จำนวนเงิน"><br>
+
+<label>วันที่วางเบิก:</label>
+<input type="date" id="requestDate">
+
+<label>วันที่รับเงิน:</label>
+<input type="date" id="receiveDate">
+
+<label>วันที่จ่ายเงิน:</label>
+<input type="date" id="payDate"><br>
+
+<textarea id="note" placeholder="หมายเหตุ"></textarea><br>
+
+<button onclick="saveData()" id="btn">เพิ่มรายการ</button>
+
+---
+
+<table>
+<thead>
+<tr>
+<th>ลำดับ</th>
+<th>รายการ</th>
+<th>แผนก</th>
+<th>จำนวนเงิน</th>
+<th>วางเบิก</th>
+<th>รับเงิน</th>
+<th>จ่ายเงิน</th>
+<th>หมายเหตุ</th>
+<th>จัดการ</th>
+</tr>
+</thead>
+<tbody id="tableBody"></tbody>
+</table>
+
+<script>
+
+let data = [];
+let editIndex = -1;
+
+function saveData() {
+  const item = {
+    name: document.getElementById("name").value,
+    department: document.getElementById("department").value,
+    amount: document.getElementById("amount").value,
+    requestDate: document.getElementById("requestDate").value,
+    receiveDate: document.getElementById("receiveDate").value,
+    payDate: document.getElementById("payDate").value,
+    note: document.getElementById("note").value
+  };
+
+  if (!item.name || !item.department) {
+    alert("กรอกข้อมูลให้ครบ");
+    return;
+  }
+
+  if (editIndex === -1) {
+    data.push(item);
+  } else {
+    data[editIndex] = item;
+    editIndex = -1;
+    document.getElementById("btn").innerText = "เพิ่มรายการ";
+  }
+
+  render();
+  clearForm();
+}
+
+function render() {
+  const table = document.getElementById("tableBody");
+  table.innerHTML = "";
+
+  data.forEach((item, index) => {
+    const row = table.insertRow();
+
+    row.insertCell(0).innerText = index + 1;
+    row.insertCell(1).innerText = item.name;
+    row.insertCell(2).innerText = item.department;
+    row.insertCell(3).innerText = item.amount;
+    row.insertCell(4).innerText = item.requestDate;
+    row.insertCell(5).innerText = item.receiveDate;
+    row.insertCell(6).innerText = item.payDate;
+    row.insertCell(7).innerText = item.note;
+
+    const actionCell = row.insertCell(8);
+
+    const editBtn = document.createElement("button");
+    editBtn.innerText = "แก้ไข";
+    editBtn.onclick = () => editData(index);
+
+    const delBtn = document.createElement("button");
+    delBtn.innerText = "ลบ";
+    delBtn.onclick = () => deleteData(index);
+
+    actionCell.appendChild(editBtn);
+    actionCell.appendChild(delBtn);
+  });
+}
+
+function editData(index) {
+  const item = data[index];
+
+  document.getElementById("name").value = item.name;
+  document.getElementById("department").value = item.department;
+  document.getElementById("amount").value = item.amount;
+  document.getElementById("requestDate").value = item.requestDate;
+  document.getElementById("receiveDate").value = item.receiveDate;
+  document.getElementById("payDate").value = item.payDate;
+  document.getElementById("note").value = item.note;
+
+  editIndex = index;
+  document.getElementById("btn").innerText = "อัปเดต";
+}
+
+function deleteData(index) {
+  if (confirm("ลบรายการนี้?")) {
+    data.splice(index, 1);
+    render();
+  }
+}
+
+function clearForm() {
+  document.getElementById("name").value = "";
+  document.getElementById("department").value = "";
+  document.getElementById("amount").value = "";
+  document.getElementById("requestDate").value = "";
+  document.getElementById("receiveDate").value = "";
+  document.getElementById("payDate").value = "";
+  document.getElementById("note").value = "";
+}
+
+</script>
+
+</body>
+</html>
